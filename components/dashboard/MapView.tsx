@@ -1,6 +1,6 @@
 "use client";
 
-// MapLibre map: CARTO dark basemap (no API key), animated radar raster underlay,
+// MapLibre map: OpenFreeMap dark basemap (no API key), animated radar raster underlay,
 // and color-coded NWS alert polygons on top. Exposes an imperative handle so the
 // sidebar / search / geolocation can fly the map to a polygon or point.
 
@@ -18,27 +18,24 @@ import { styleForEvent } from "@/lib/alerts";
 import type { NwsAlertFeature } from "@/lib/types";
 import type { Bounds, LatLon } from "@/hooks/useWeather";
 
-const CARTO_STYLE: StyleSpecification = {
+// Free vector basemap that needs no API key. https://openfreemap.org
+const BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/dark";
+
+// If the basemap is down, the alerts and radar still have to show up on something.
+const FALLBACK_STYLE: StyleSpecification = {
   version: 8,
-  sources: {
-    carto: {
-      type: "raster",
-      tiles: [
-        "https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-        "https://d.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png",
-      ],
-      tileSize: 256,
-      attribution:
-        '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
-    },
-  },
+  sources: {},
   layers: [
     { id: "bg", type: "background", paint: { "background-color": "#05070d" } },
-    { id: "carto", type: "raster", source: "carto" },
   ],
 };
+
+// RainViewer only serves tiles up to zoom 7. Past that it returns a picture that
+// says "Zoom Level Not Supported", so MapLibre stretches the zoom 7 tiles instead.
+const RADAR_MAX_ZOOM = 7;
+
+// How long to wait for the basemap before showing alerts and radar without it.
+const STYLE_TIMEOUT_MS = 8000;
 
 const ALERT_SOURCE = "alerts";
 const RADAR_SOURCE = "radar";
@@ -166,6 +163,8 @@ export function MapView({
         type: "raster",
         tiles: [radarTemplate],
         tileSize: 256,
+        maxzoom: RADAR_MAX_ZOOM,
+        attribution: '<a href="https://www.rainviewer.com/">RainViewer</a>',
       });
     } else {
       src.setTiles([radarTemplate]);
@@ -196,7 +195,7 @@ export function MapView({
     if (!containerRef.current || mapRef.current) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: CARTO_STYLE,
+      style: BASEMAP_STYLE,
       center: [initialCenter.lon, initialCenter.lat],
       zoom: 7,
       attributionControl: { compact: true },
@@ -206,7 +205,22 @@ export function MapView({
     mapRef.current = map;
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
 
-    map.on("load", () => {
+    // Until a style loads there is nothing else on the map that can fail, so an
+    // error (or silence) before then means the basemap is unreachable.
+    let styled = false;
+    const useFallback = () => {
+      if (styled) return;
+      styled = true;
+      map.setStyle(FALLBACK_STYLE, { diff: false });
+    };
+    map.on("error", useFallback);
+    const styleTimeout = setTimeout(useFallback, STYLE_TIMEOUT_MS);
+
+    // "style.load" and not "load": "load" waits for every basemap tile, and a slow
+    // or broken basemap should never hold back the alerts.
+    map.once("style.load", () => {
+      styled = true;
+      clearTimeout(styleTimeout);
       const init = latest.current;
 
       // Alert polygons. (Radar is added below these by applyRadar, once a tile
@@ -290,6 +304,7 @@ export function MapView({
     });
 
     return () => {
+      clearTimeout(styleTimeout);
       map.remove();
       mapRef.current = null;
       readyRef.current = false;
@@ -330,5 +345,11 @@ export function MapView({
     markerRef.current.setLngLat([savedPoint.lon, savedPoint.lat]).addTo(map);
   }, [savedPoint]);
 
-  return <div ref={containerRef} className="absolute inset-0" />;
+  // MapLibre's stylesheet sets position: relative on its container, which overrides
+  // "absolute inset-0" and leaves the map 0px tall. The wrapper does the positioning.
+  return (
+    <div className="absolute inset-0">
+      <div ref={containerRef} className="h-full w-full" />
+    </div>
+  );
 }

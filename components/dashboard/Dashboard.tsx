@@ -202,8 +202,8 @@ export function Dashboard() {
             </div>
           )}
 
-          {/* Radar controls (bottom center) */}
-          <div className="absolute bottom-4 left-1/2 z-10 w-[min(640px,calc(100%-1.5rem))] -translate-x-1/2">
+          {/* Radar controls (bottom center, above the map credits) */}
+          <div className="absolute bottom-14 left-1/2 z-10 w-[min(640px,calc(100%-1.5rem))] -translate-x-1/2 sm:bottom-10">
             <RadarControls
               frames={frames}
               index={frameIndex}

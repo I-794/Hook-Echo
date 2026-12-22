@@ -28,7 +28,7 @@ location in the United States.
 ## Stack
 
 - Next.js (App Router) + React + TypeScript
-- MapLibre GL JS (CARTO dark basemap, no API key)
+- MapLibre GL JS ([OpenFreeMap](https://openfreemap.org) dark basemap, no API key)
 - Tailwind CSS
 - All external API calls run through **server-side route handlers** in `app/api/*`
 

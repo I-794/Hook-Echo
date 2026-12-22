@@ -78,7 +78,7 @@ npm run dev                        # http://localhost:3000
 | --- | --- | --- |
 | `NWS_USER_AGENT` | recommended | Identifies the app + a contact to NWS, e.g. `"Hook-Echo Severe Weather Dashboard (you@example.com)"`. A default is baked in, but set your own contact before deploying. |
 | `NEXT_PUBLIC_SITE_URL` | optional | Absolute site URL for Open Graph tags. On Vercel this is inferred automatically. |
-| `NEXT_PUBLIC_DEFAULT_LAT` / `NEXT_PUBLIC_DEFAULT_LON` | optional | Override the default map start (defaults to Milwaukee, 42.96 / -88.01). |
+| `NEXT_PUBLIC_DEFAULT_LAT` / `NEXT_PUBLIC_DEFAULT_LON` | optional | Override the default map start (defaults to downtown Milwaukee, 43.04 / -87.91). |
 
 ## Deploying to Vercel
 

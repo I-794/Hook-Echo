@@ -1,5 +1,5 @@
 // GET /api/alerts?area=WI   -> active alerts for a state (2-letter code)
-// GET /api/alerts?point=42.96,-88.01 -> active alerts covering a point
+// GET /api/alerts?point=43.04,-87.91 -> active alerts covering a point
 //
 // Proxies api.weather.gov/alerts/active so the browser never calls NWS directly
 // and the required User-Agent + caching live server-side. Returns the GeoJSON

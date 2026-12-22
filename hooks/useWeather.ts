@@ -28,9 +28,10 @@ export interface LatLon {
   lon: number;
 }
 
+// Downtown Milwaukee.
 export const DEFAULT_POINT: LatLon = {
-  lat: Number(process.env.NEXT_PUBLIC_DEFAULT_LAT) || 42.96,
-  lon: Number(process.env.NEXT_PUBLIC_DEFAULT_LON) || -88.01,
+  lat: Number(process.env.NEXT_PUBLIC_DEFAULT_LAT) || 43.04,
+  lon: Number(process.env.NEXT_PUBLIC_DEFAULT_LON) || -87.91,
 };
 
 const REFRESH_MS = 60_000;

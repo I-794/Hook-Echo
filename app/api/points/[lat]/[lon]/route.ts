@@ -1,4 +1,4 @@
-// GET /api/points/42.96/-88.01
+// GET /api/points/43.04/-87.91
 //
 // Proxies api.weather.gov/points/{lat},{lon} and returns a normalized PointInfo
 // with the forecast URLs, county warning area (CWA), radar station, and the
